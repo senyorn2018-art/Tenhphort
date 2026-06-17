@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ហ្គេមទាញព្រ័ត្រ ឆ្លើយវេនម្នាក់ម្តង (រក្សាទុកទិន្នន័យ)</title>
+    <style>
+        body {
+            font-family: 'Khmer OS Battambang', Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 { color: #2c3e50; margin-bottom: 5px; }
+        .sub-title { margin: 0 0 20px 0; color: #7f8c8d; }
+
+        /* តំបន់រៀបចំក្រុម */
+        #setup-container {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            width: 800px;
+            max-width: 100%;
+            display: flex;
+            gap: 20px;
+            box-sizing: border-box;
+        }
+
+        .setup-box {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px dashed #ccc;
+        }
+
+        .setup-box h4 { margin: 0 0 10px 0; color: #34495e; }
+        input[type="text"], input[type="file"] {
+            width: 100%; padding: 8px; margin-bottom: 8px;
+            box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;
+        }
+
+        /* តំបន់លេងហ្គេម */
+        #game-arena {
+            width: 840px; max-width: 100%;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .teams-header {
+            display: flex; justify-content: space-between; width: 100%; margin-bottom: 15px;
+        }
+
+        .team-profile {
+            width: 220px; background: white; padding: 15px;
+            border-radius: 10px; text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .active-turn {
+            border-color: #e67e22;
+            background-color: #fff9f2;
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.3);
+            transform: scale(1.03);
+        }
+
+        .turn-badge {
+            background: #e67e22; color: white; padding: 2px 10px;
+            border-radius: 12px; font-size: 12px; display: inline-block;
+            margin-bottom: 5px; visibility: hidden;
+        }
+        .active-turn .turn-badge { visibility: visible; }
+
+        .team-profile img {
+            width: 70px; height: 70px; border-radius: 50%;
+            object-fit: cover; background: #ddd; margin-bottom: 5px;
+        }
+
+        .team-name { font-weight: bold; font-size: 18px; color: #2c3e50; }
+        .score { font-size: 26px; font-weight: bold; color: #e74c3c; margin-top: 5px; }
+
+        /* ឆាកទាញព្រ័ត្រ */
+        #game-stage {
+            width: 100%; height: 160px; background-color: #fff;
+            border: 4px solid #2c3e50; border-radius: 12px;
+            position: relative; overflow: hidden;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1); margin-bottom: 20px;
+        }
+
+        #center-line {
+            width: 6px; height: 100%; background-color: #e74c3c;
+            position: absolute; left: calc(50% - 3px); top: 0; z-index: 1;
+        }
+
+        #rope {
+            width: 500px; height: 12px; background-color: #b87333;
+            position: absolute; top: 74px; left: 170px;
+            transition: left 0.4s ease; display: flex;
+            justify-content: space-between; align-items: center;
+        }
+
+        #ribbon {
+            width: 24px; height: 24px; background-color: #e74c3c;
+            transform: rotate(45deg); position: absolute; left: calc(50% - 12px);
+        }
+
+        .player-icon {
+            width: 50px; height: 50px; border-radius: 50%;
+            object-fit: cover; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        #player-left { margin-left: -25px; }
+        #player-right { margin-right: -25px; }
+
+        /* ប្រអប់សំណួរ */
+        #question-box {
+            background: white; padding: 25px; border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1); text-align: center; width: 500px;
+            max-width: 100%; box-sizing: border-box;
+        }
+
+        #q-image {
+            width: 200px; height: 200px; object-fit: contain;
+            background: #f5f6fa; border-radius: 8px; margin-bottom: 15px; border: 1px solid #eee;
+        }
+
+        .answer-area {
+            margin-top: 15px; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%;
+        }
+
+        input[type="text"]#answer-input {
+            width: 100%; padding: 14px; font-size: 20px; border: 2px solid #3498db; border-radius: 6px; 
+            text-align: center; outline: none; box-sizing: border-box; font-weight: bold; background-color: #fffdf6;
+        }
+
+        input[type="text"]#answer-input:focus { border-color: #e67e22; box-shadow: 0 0 8px rgba(230, 126, 34, 0.3); }
+
+        .btn-submit {
+            width: 100%; padding: 12px; font-size: 18px; background-color: #2ecc71; color: white;
+            border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background 0.2s;
+        }
+        .btn-submit:hover { background-color: #27ae60; }
+        #msg { margin-top: 12px; font-weight: bold; font-size: 18px; min-height: 25px; }
+
+        /* ផ្នែកគ្រប់គ្រងសំណួរ */
+        #management-container {
+            background: white; padding: 20px; border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-top: 30px;
+            width: 800px; max-width: 100%; box-sizing: border-box;
+        }
+
+        .add-q-form { background: #f8f9fa; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 15px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; color: #34495e; text-align: left; }
+        .input-style { width: 100% !important; padding: 10px !important; font-size: 15px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; }
+
+        .q-list-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .q-list-table th, .q-list-table td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        .q-list-table th { background-color: #f1f2f6; color: #2c3e50; }
+
+        .btn { padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .btn-edit { background: #f1c40f; color: black; margin-right: 5px; }
+        .btn-delete { background: #e74c3c; color: white; }
+        .btn-add { background: #3498db; color: white; padding: 12px 20px; font-size: 16px; width: 100%; border-radius: 5px; margin-top: 5px; }
+        .btn-add:hover { background: #2980b9; }
+    </style>
+</head>
+<body>
+
+    <h1>ហ្គេមទាញព្រ័ត្រ ឆ្លើយវេនម្នាក់ម្តង</h1>
+    <p class="sub-title">ទិន្នន័យរក្សាទុកជាប់ជានិច្ច ទោះបីជាចុច Refresh ទំព័រ Web ក៏ដោយ</p>
+
+    <div id="setup-container">
+        <div class="setup-box">
+            <h4>👈 ក្រុមខាងឆ្វេង</h4>
+            <input type="text" id="in-name-l" placeholder="ឈ្មោះក្រុម">
+            <input type="file" id="in-img-l" accept="image/*">
+        </div>
+        <div class="setup-box">
+            <h4>👉 ក្រុមខាងស្តាំ</h4>
+            <input type="text" id="in-name-r" placeholder="ឈ្មោះក្រុម">
+            <input type="file" id="in-img-r" accept="image/*">
+        </div>
+    </div>
+
+    <div id="game-arena">
+        <div class="teams-header">
+            <div id="card-l" class="team-profile active-turn">
+                <div class="turn-badge">ដល់វេនឆ្លើយ</div>
+                <br>
+                <img id="view-img-l" src="" alt="Team L">
+                <div id="view-name-l" class="team-name">ក្រុមទី ១</div>
+                <div id="score-l" class="score">0</div>
+            </div>
+            <div id="card-r" class="team-profile">
+                <div class="turn-badge">ដល់វេនឆ្លើយ</div>
+                <br>
+                <img id="view-img-r" src="" alt="Team R">
+                <div id="view-name-r" class="team-name">ក្រុមទី ២</div>
+                <div id="score-r" class="score">0</div>
+            </div>
+        </div>
+
+        <div id="game-stage">
+            <div id="center-line"></div>
+            <div id="rope">
+                <img id="rope-player-l" class="player-icon" src="" alt="P1">
+                <div id="ribbon"></div>
+                <img id="rope-player-r" class="player-icon" src="" alt="P2">
+            </div>
+        </div>
+
+        <div id="question-box">
+            <img id="q-image" src="" alt="Question Image">
+            <h3 id="turn-title" style="margin: 0 0 15px 0; color: #e67e22;">វេនឆ្លើយរបស់៖ ក្រុមទី ១</h3>
+            <div class="answer-area">
+                <input type="text" id="answer-input" placeholder="វាយចម្លើយត្រឹមត្រូវទីនេះ..." autofocus autocomplete="off">
+                <button class="btn-submit" onclick="checkAnswer()">បញ្ជូនចម្លើយ (ឬចុច Enter)</button>
+            </div>
+            <div id="msg"></div>
+        </div>
+    </div>
+
+    <div id="management-container">
+        <h3>🖼️ គ្រប់គ្រងបញ្ជីសំណួរ និងចម្លើយ</h3>
+        
+        <div class="add-q-form">
+            <div class="form-group">
+                <label>១. ជ្រើសរើសរូបភាពសំណួរ៖</label>
+                <input type="file" id="add-q-img" accept="image/*" class="input-style">
+            </div>
+            <div class="form-group">
+                <label>២. វាយចម្លើយត្រឹមត្រូវសម្រាប់រូបភាពនេះ៖</label>
+                <input type="text" id="add-q-ans" placeholder="ឧទាហរណ៍៖ មាន់, ផ្ទះ, ឡាន..." class="input-style">
+            </div>
+            <button class="btn btn-add" onclick="addNewQuestion()">+ បន្ថែមសំណួរចូលក្នុងហ្គេម</button>
+        </div>
+
+        <table class="q-list-table">
+            <thead>
+                <tr>
+                    <th style="width: 80px;">ល.រ</th>
+                    <th style="width: 150px;">រូបភាព</th>
+                    <th>ចម្លើយត្រឹមត្រូវ</th>
+                    <th style="width: 180px;">សកម្មភាព</th>
+                </tr>
+            </thead>
+            <tbody id="q-table-body"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // រូបថត និងសំណួរលំនាំដើម (ប្រើប្រាស់ករណីបើកលើកដំបូងបំផុតគ្មានទិន្នន័យសោះ)
+        const defImgL = "https://cdn-icons-png.flaticon.com/512/4140/4140037.png";
+        const defImgR = "https://cdn-icons-png.flaticon.com/512/4140/4140048.png";
+        const defaultQuestions = [
+            { image: "https://cdn-icons-png.flaticon.com/512/2907/2907253.png", answer: "សៀវភៅ" },
+            { image: "https://cdn-icons-png.flaticon.com/512/743/743224.png", answer: "ឆ្មា" },
+            { image: "https://cdn-icons-png.flaticon.com/512/3097/3097180.png", answer: "កង់" }
+        ];
+
+        let questions = [];
+        let currentIdx = 0;
+        let ropePos = 170; 
+        const step = 45; 
+        let scoreL = 0;
+        let scoreR = 0;
+        let currentTurn = 'L'; 
+
+        const rope = document.getElementById('rope');
+        const answerInput = document.getElementById('answer-input');
+        const msg = document.getElementById('msg');
+        const qImage = document.getElementById('q-image');
+
+        // --- មុខងាររក្សាទុក និងទាញយកទិន្នន័យពី LocalStorage ---
+        function loadSavedData() {
+            // ទាញយកឈ្មោះ និងរូបភាពក្រុម
+            document.getElementById('in-name-l').value = localStorage.getItem('name_l') || "ក្រុមទី ១";
+            document.getElementById('in-name-r').value = localStorage.getItem('name_r') || "ក្រុមទី ២";
+            
+            document.getElementById('view-name-l').innerText = document.getElementById('in-name-l').value;
+            document.getElementById('view-name-r').innerText = document.getElementById('in-name-r').value;
+
+            document.getElementById('view-img-l').src = localStorage.getItem('img_l') || defImgL;
+            document.getElementById('rope-player-l').src = localStorage.getItem('img_l') || defImgL;
+            document.getElementById('view-img-r').src = localStorage.getItem('img_r') || defImgR;
+            document.getElementById('rope-player-r').src = localStorage.getItem('img_r') || defImgR;
+
+            // ទាញយកបញ្ជីសំណួរ
+            let savedQuestions = localStorage.getItem('game_questions');
+            if (savedQuestions) {
+                questions = JSON.parse(savedQuestions);
+            } else {
+                questions = [...defaultQuestions];
+                localStorage.setItem('game_questions', JSON.stringify(questions));
+            }
+        }
+
+        // រក្សាទុកកែប្រែឈ្មោះក្រុម
+        document.getElementById('in-name-l').addEventListener('input', (e) => {
+            let val = e.target.value || "ក្រុមទី ១";
+            document.getElementById('view-name-l').innerText = val;
+            localStorage.setItem('name_l', val);
+            updateTurnDisplay();
+        });
+        document.getElementById('in-name-r').addEventListener('input', (e) => {
+            let val = e.target.value || "ក្រុមទី ២";
+            document.getElementById('view-name-r').innerText = val;
+            localStorage.setItem('name_r', val);
+            updateTurnDisplay();
+        });
+
+        // មុខងារបំប្លែង File រូបភាពទៅជា Base64 string ដើម្បីអាចរក្សាទុកក្នុង LocalStorage បាន
+        function saveTeamImage(fileInput, storageKey, viewImgId, ropeImgId) {
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Url = e.target.result;
+                    document.getElementById(viewImgId).src = base64Url;
+                    document.getElementById(ropeImgId).src = base64Url;
+                    localStorage.setItem(storageKey, base64Url);
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            }
+        }
+
+        document.getElementById('in-img-l').addEventListener('change', function() {
+            saveTeamImage(this, 'img_l', 'view-img-l', 'rope-player-l');
+        });
+        document.getElementById('in-img-r').addEventListener('change', function() {
+            saveTeamImage(this, 'img_r', 'view-img-r', 'rope-player-r');
+        });
+
+        // បង្ហាញសំណួរ
+        function loadQuestion() {
+            if (questions.length === 0) {
+                qImage.style.display = "none";
+                msg.style.color = "red";
+                msg.innerText = "⚠️ គ្មានសំណួរទេ! សូមបន្ថែមសំណួរខាងក្រោមជាមុនសិន។";
+                return;
+            }
+            qImage.style.display = "inline-block";
+            if (currentIdx >= questions.length) currentIdx = 0;
+            
+            qImage.src = questions[currentIdx].image;
+            msg.innerText = "";
+            answerInput.value = "";
+            answerInput.focus();
+            updateTurnDisplay();
+        }
+
+        function updateTurnDisplay() {
+            const nameL = document.getElementById('view-name-l').innerText;
+            const nameR = document.getElementById('view-name-r').innerText;
+            
+            if (currentTurn === 'L') {
+                document.getElementById('card-l').classList.add('active-turn');
+                document.getElementById('card-r').classList.remove('active-turn');
+                document.getElementById('turn-title').innerText = `👉 វេនឆ្លើយរបស់៖ ${nameL}`;
+                document.getElementById('turn-title').style.color = "#3498db";
+            } else {
+                document.getElementById('card-r').classList.add('active-turn');
+                document.getElementById('card-l').classList.remove('active-turn');
+                document.getElementById('turn-title').innerText = `👉 វេនឆ្លើយរបស់៖ ${nameR}`;
+                document.getElementById('turn-title').style.color = "#9b59b6";
+            }
+        }
+
+        // ពិនិត្យចម្លើយ
+        function checkAnswer() {
+            if (questions.length === 0) return;
+            const userAns = answerInput.value.trim();
+            if (userAns === "") { alert("សូមវាយចម្លើយចូលក្នុងប្រអប់សិន!"); return; }
+
+            const correctAns = questions[currentIdx].answer;
+            const nameL = document.getElementById('view-name-l').innerText;
+            const nameR = document.getElementById('view-name-r').innerText;
+            let currentTeamName = (currentTurn === 'L') ? nameL : nameR;
+
+            if (userAns === correctAns) {
+                if (currentTurn === 'L') { ropePos -= step; } else { ropePos += step; }
+                msg.style.color = "#2ecc71";
+                msg.innerText = `🎉 ត្រឹមត្រូវ! ${currentTeamName} ទាញបានខ្សែហើយ!`;
+            } else {
+                if (currentTurn === 'L') { ropePos += step; } else { ropePos -= step; }
+                msg.style.color = "#e74c3c";
+                msg.innerText = `❌ ខុសហើយ! ចម្លើយគឺ [ ${correctAns} ]`;
+            }
+
+            rope.style.left = ropePos + "px";
+            currentTurn = (currentTurn === 'L') ? 'R' : 'L'; 
+
+            setTimeout(checkWinStatus, 1000);
+        }
+
+        function checkWinStatus() {
+            const nameL = document.getElementById('view-name-l').innerText;
+            const nameR = document.getElementById('view-name-r').innerText;
+
+            if (ropePos <= -10) {
+                alert(`🏆 អបអរសាទរ! ${nameL} បានឈ្នះក្នុងជុំនេះ!`);
+                scoreL++; document.getElementById('score-l').innerText = scoreL; resetMatch();
+            } else if (ropePos >= 350) {
+                alert(`🏆 អបអរសាទរ! ${nameR} បានឈ្នះក្នុងជុំនេះ!`);
+                scoreR++; document.getElementById('score-r').innerText = scoreR; resetMatch();
+            } else {
+                currentIdx++; loadQuestion();
+            }
+        }
+
+        function resetMatch() {
+            ropePos = 170; rope.style.left = ropePos + "px"; currentIdx = 0; currentTurn = 'L'; loadQuestion();
+        }
+
+        // បង្ហាញតារាង
+        function renderTable() {
+            const tbody = document.getElementById('q-table-body');
+            tbody.innerHTML = "";
+
+            questions.forEach((q, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><img src="${q.image}" style="width:50px; height:50px; object-fit:contain;"></td>
+                    <td><input type="text" value="${q.answer}" id="edit-ans-${index}" style="width:90%; padding:5px; text-align:center;"></td>
+                    <td>
+                        <button class="btn btn-edit" onclick="updateQuestion(${index})">រក្សាទុក</button>
+                        <button class="btn btn-delete" onclick="deleteQuestion(${index})">លុប</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // បន្ថែមសំណួរ និងរក្សាទុកចូល LocalStorage
+        function addNewQuestion() {
+            const imgFile = document.getElementById('add-q-img').files[0];
+            const ansText = document.getElementById('add-q-ans').value.trim();
+
+            if (!imgFile || ansText === "") {
+                alert("សូមជ្រើសរើសរូបភាពសំណួរ និងវាយចម្លើយឱ្យបានត្រឹមត្រូវ!");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Url = e.target.result;
+                questions.push({ image: base64Url, answer: ansText });
+                
+                // សរសេរចូល LocalStorage ភ្លាមៗ
+                localStorage.setItem('game_questions', JSON.stringify(questions));
+
+                document.getElementById('add-q-img').value = "";
+                document.getElementById('add-q-ans').value = "";
+
+                renderTable();
+                if(questions.length === 1) loadQuestion();
+                alert("បានបន្ថែមសំណួរ និងរក្សាទុកជាប់ក្នុងម៉ាស៊ីនរួចរាល់!");
+            };
+            reader.readAsDataURL(imgFile);
+        }
+
+        // កែប្រែសំណួរ និងរក្សាទុកចូល LocalStorage
+        function updateQuestion(index) {
+            const updatedAns = document.getElementById(`edit-ans-${index}`).value.trim();
+            if (updatedAns === "") { alert("ចម្លើយមិនអាចទទេរបានទេ!"); return; }
+            
+            questions[index].answer = updatedAns;
+            localStorage.setItem('game_questions', JSON.stringify(questions));
+            
+            alert("បានរក្សាទុកការកែប្រែថ្មី!");
+            renderTable();
+            loadQuestion();
+        }
+
+        // លុបសំណួរ និងរក្សាទុកចូល LocalStorage
+        function deleteQuestion(index) {
+            if (confirm("តើអ្នកពិតជាចង់លុបសំណួរនេះមែនទេ?")) {
+                questions.splice(index, 1);
+                localStorage.setItem('game_questions', JSON.stringify(questions));
+                renderTable();
+                loadQuestion();
+            }
+        }
+
+        answerInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') { checkAnswer(); }
+        });
+
+        // ដំណើរការដំបូងពេលបើក Web
+        window.onload = function() {
+            loadSavedData();
+            loadQuestion();
+            renderTable();
+        }
+    </script>
+</body>
+</html>
